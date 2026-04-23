@@ -1,0 +1,88 @@
+:root {
+  --azul: #221C89;
+  --ouro: #F2B31A;
+  --cinza: #4A4A6A;
+  --fundo: #f0f2f8;
+  --sucesso: #27AE60;
+  --perigo: #E74C3C;
+}
+
+body { background: var(--fundo); font-family: 'Segoe UI', sans-serif; font-size: .9rem; }
+
+/* NAVBAR */
+.logo-nav {
+  width: 42px; height: 42px; background: rgba(255,255,255,.1);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  color: var(--ouro); font-size: 1.4rem;
+}
+.filter-bar select { max-width: 130px; border: none; background: rgba(255,255,255,.15); color: #fff; }
+.filter-bar select option { color: #000; }
+.filter-bar select:focus { outline: none; box-shadow: none; }
+
+/* TABS */
+.nav-tabs .nav-link { color: var(--cinza); font-weight: 600; border: none; border-bottom: 3px solid transparent; padding: .5rem 1rem; }
+.nav-tabs .nav-link.active { color: var(--azul); border-bottom: 3px solid var(--ouro); background: transparent; }
+.nav-tabs .nav-link:hover { color: var(--azul); }
+
+/* BOTÕES */
+.btn-azul { background: var(--azul); color: #fff; border: none; }
+.btn-azul:hover { background: #1a1560; color: #fff; }
+.btn-ouro { background: var(--ouro); color: var(--azul); border: none; font-weight: 700; }
+.btn-ouro:hover { background: #d9a015; color: var(--azul); }
+.bg-azul { background: var(--azul) !important; }
+
+/* CARDS AÇÃO */
+.card-acao { border: 1px solid #dde0e8; border-radius: 8px; overflow: hidden; }
+.card-acao-header { background: var(--azul); color: #fff; padding: .5rem .75rem; font-weight: 700; font-size: .85rem; }
+.card { border: 1px solid #dde0e8; border-radius: 8px; }
+.card-header-azul { background: var(--azul); color: #fff; font-weight: 700; font-size: .88rem; padding: .5rem .85rem; }
+.card-header-cinza { background: var(--cinza); color: #fff; font-weight: 600; font-size: .88rem; padding: .5rem .85rem; }
+
+/* TABELAS */
+.thead-azul th { background: var(--azul); color: #fff; font-weight: 600; white-space: nowrap; font-size: .82rem; }
+.table > :not(caption) > * > * { padding: .45rem .6rem; font-size: .85rem; }
+.table-hover tbody tr:hover { background: #eef0fa; }
+
+/* FORM */
+.form-label-sm { font-size: .78rem; font-weight: 600; color: var(--cinza); margin-bottom: .15rem; display: block; }
+
+/* BADGE CONTADOR */
+.badge-counter {
+  color: #fff; padding: .35rem .8rem; border-radius: 6px;
+  font-size: .82rem; font-weight: 700; white-space: nowrap;
+}
+
+/* ESTOQUE - STATUS */
+.status-ok      { color: #1a7a3c; background: #f0fff4; }
+.status-baixo   { color: #8B4000; background: #fff8e1; }
+.status-critico { color: #c0392b; background: #fff5f5; }
+.status-zero    { color: #fff;    background: #c0392b; }
+.list-group-item.selected-unif { border-left: 4px solid var(--ouro); background: #eef0fa; }
+
+/* INFORMAÇÕES */
+.info-card { background: #fff; border: 2px solid #eee; border-radius: 10px; padding: 1rem; }
+.info-val  { font-size: 1.5rem; font-weight: 700; color: var(--azul); }
+.info-lbl  { font-size: .75rem; color: var(--cinza); }
+
+/* CONVOCAÇÃO STATUS */
+.status-convocado { color: var(--azul); font-weight: 600; }
+.status-presente  { color: var(--sucesso); font-weight: 700; }
+.status-ausente   { color: var(--perigo); font-weight: 700; }
+
+/* AÇÕES em tabela */
+.btn-act { padding: .15rem .4rem; font-size: .78rem; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .filter-bar { display: none !important; }
+  .badge-counter { font-size: .72rem; padding: .25rem .5rem; }
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--azul); border-radius: 3px; }
+
+/* DATATABLE overrides */
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ccc; border-radius: 6px; padding: .25rem .5rem; }
+.dataTables_wrapper .dataTables_length select { border: 1px solid #ccc; border-radius: 6px; }
+.paginate_button.current { background: var(--azul) !important; color: #fff !important; border: none !important; border-radius: 4px; }

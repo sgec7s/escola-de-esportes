@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ nome_sistema }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark px-3 py-2" style="background:var(--azul);border-bottom:3px solid var(--ouro)">
+  <div class="d-flex align-items-center gap-3">
+    <div class="logo-nav"><i class="fas fa-shield-halved"></i></div>
+    <div>
+      <div class="fw-bold text-white" style="font-size:.95rem">{{ nome_escola }}</div>
+      <div style="color:var(--ouro);font-size:.72rem">{{ nome_sistema }}</div>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <!-- Filtros globais -->
+    <div class="d-flex align-items-center gap-2 filter-bar">
+      <select id="g_mod" class="form-select form-select-sm" onchange="refreshAll()">
+        {% for m in modalidades %}<option>{{ m }}</option>{% endfor %}
+      </select>
+      <select id="g_cat" class="form-select form-select-sm" onchange="refreshAll()">
+        {% for c in categorias %}<option>{{ c }}</option>{% endfor %}
+      </select>
+      <select id="g_nai" class="form-select form-select-sm" onchange="refreshAll()">
+        {% for n in naipes %}<option>{{ n }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm btn-ouro" onclick="refreshAll()"><i class="fas fa-rotate-right"></i></button>
+    </div>
+    <span class="text-white-50 small"><i class="fas fa-user me-1"></i>{{ user }}</span>
+    <a href="/logout" class="btn btn-sm btn-outline-light"><i class="fas fa-right-from-bracket"></i></a>
+  </div>
+</nav>
+
+<!-- TABS -->
+<ul class="nav nav-tabs px-3 pt-2" id="mainTabs" style="background:#f0f2f8;border-bottom:2px solid var(--ouro)">
+  <li class="nav-item"><a class="nav-link active" href="#tab-atletas" data-bs-toggle="tab"><i class="fas fa-users me-1"></i>Atletas</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-jogos" data-bs-toggle="tab"><i class="fas fa-calendar-days me-1"></i>Agenda</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-conv" data-bs-toggle="tab"><i class="fas fa-clipboard-list me-1"></i>Convocação</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-stats" data-bs-toggle="tab"><i class="fas fa-chart-bar me-1"></i>Estatísticas</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-estoque" data-bs-toggle="tab" onclick="carregarEstoque()"><i class="fas fa-shirt me-1"></i>Estoque</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-email" data-bs-toggle="tab"><i class="fas fa-envelope me-1"></i>E-mails</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-config" data-bs-toggle="tab" onclick="carregarConfig()"><i class="fas fa-gear me-1"></i>Config</a></li>
+</ul>
+
+<div class="tab-content p-3" id="mainContent">
+
+<!-- ══════════════════ ABA ATLETAS ══════════════════ -->
+<div class="tab-pane fade show active" id="tab-atletas">
+  <div class="row g-3">
+    <div class="col-lg-9">
+      <ul class="nav nav-tabs mb-2" id="atTabs">
+        <li class="nav-item"><a class="nav-link active" href="#sub-atletas" data-bs-toggle="tab">Atletas</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sub-tecs" data-bs-toggle="tab">Técnicos / Comissão</a></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="sub-atletas">
+          <table id="tblAtletas" class="table table-sm table-hover table-striped w-100">
+            <thead class="thead-azul"><tr><th>ID</th><th>Nome</th><th>Modalidade</th><th>Categoria</th><th>Naipe</th><th>Ações</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="tab-pane fade" id="sub-tecs">
+          <table id="tblTecs" class="table table-sm table-hover table-striped w-100">
+            <thead class="thead-azul"><tr><th>ID</th><th>Nome</th><th>Cargo</th><th>Modalidade</th><th>Categoria</th><th>Naipe</th><th>Ações</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3">
+      <div class="card-acao mb-3">
+        <div class="card-acao-header"><i class="fas fa-user-plus me-1"></i>Adicionar Atleta</div>
+        <div class="p-3">
+          <input type="text" id="at_nome" class="form-control form-control-sm mb-2" placeholder="Nome completo do atleta">
+          <button class="btn btn-azul btn-sm w-100" onclick="addAtleta()"><i class="fas fa-plus me-1"></i>Adicionar</button>
+        </div>
+      </div>
+      <div class="card-acao mb-3">
+        <div class="card-acao-header"><i class="fas fa-user-tie me-1"></i>Adicionar Técnico</div>
+        <div class="p-3">
+          <input type="text" id="tec_nome" class="form-control form-control-sm mb-2" placeholder="Nome do técnico">
+          <select id="tec_cargo" class="form-select form-select-sm mb-2">
+            <option>Técnico</option><option>Auxiliar Técnico</option><option>Preparador Físico</option>
+            <option>Fisioterapeuta</option><option>Coordenador</option><option>Outros</option>
+          </select>
+          <button class="btn btn-ouro btn-sm w-100" onclick="addTecnico()"><i class="fas fa-plus me-1"></i>Adicionar</button>
+        </div>
+      </div>
+      <div class="card-acao">
+        <div class="card-acao-header"><i class="fas fa-file-pdf me-1"></i>Documentos PDF</div>
+        <div class="p-3 d-flex flex-column gap-2">
+          <button class="btn btn-azul btn-sm" onclick="downloadPDF('visitante')"><i class="fas fa-download me-1"></i>Lista Visitante</button>
+          <button class="btn btn-ouro btn-sm" onclick="downloadPDF('dispensa')"><i class="fas fa-download me-1"></i>Dispensa Ed. Física</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ABA JOGOS ══════════════════ -->
+<div class="tab-pane fade" id="tab-jogos">
+  <!-- Formulário -->
+  <div class="card mb-3">
+    <div class="card-header card-header-azul"><i class="fas fa-plus me-1"></i>Lançar Novo Jogo</div>
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-md-2"><label class="form-label-sm">Data (DDMMAA)</label><input type="text" id="jg_d" class="form-control form-control-sm" placeholder="250726" maxlength="6"></div>
+        <div class="col-md-2"><label class="form-label-sm">Hora Jogo (HHMM)</label><input type="text" id="jg_h" class="form-control form-control-sm" placeholder="1430" maxlength="4"></div>
+        <div class="col-md-2"><label class="form-label-sm">Retorno (HHMM)</label><input type="text" id="jg_ret" class="form-control form-control-sm" placeholder="1800" maxlength="4"></div>
+        <div class="col-md-3"><label class="form-label-sm">Competição</label><input type="text" id="jg_comp" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="form-label-sm">Adversário</label><input type="text" id="jg_adv" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label-sm">Mando</label><select id="jg_tipo" class="form-select form-select-sm"><option>CASA</option><option>FORA</option></select></div>
+        <div class="col-md-4"><label class="form-label-sm">Local / Quadra / Destino</label><input type="text" id="jg_local" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label-sm">Saída (antecedência)</label><select id="jg_ant" class="form-select form-select-sm"><option>N/A</option><option>1h antes</option><option>2h antes</option></select></div>
+        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-azul btn-sm w-100" onclick="addJogo()"><i class="fas fa-plus me-1"></i>Agendar</button></div>
+      </div>
+    </div>
+  </div>
+  <!-- Contadores -->
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <span class="badge-counter bg-azul" id="cnt_casa">🏠 Em Casa: 0</span>
+    <span class="badge-counter bg-secondary" id="cnt_fora">✈️ Fora: 0</span>
+    <span class="badge-counter" style="background:#555" id="cnt_total">📋 Total: 0</span>
+    <div class="form-check ms-3 mb-0">
+      <input class="form-check-input" type="checkbox" id="chk_todos" onchange="carregarJogos()">
+      <label class="form-check-label small fw-bold" for="chk_todos">Ver TODOS os jogos</label>
+    </div>
+    <div class="ms-auto d-flex gap-2">
+      <button class="btn btn-sm btn-azul" onclick="downloadExcelViagens()"><i class="fas fa-file-excel me-1"></i>Excel Viagens</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="downloadPDFAgenda()"><i class="fas fa-file-pdf me-1"></i>PDF Agenda</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table id="tblJogos" class="table table-sm table-hover table-striped w-100">
+      <thead class="thead-azul"><tr><th>ID</th><th>Data</th><th>Hora</th><th>Mod</th><th>Cat</th><th>Adversário</th><th>Competição</th><th>Mando</th><th>Local</th><th>Retorno</th><th>Placar</th><th>Ações</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ ABA CONVOCAÇÃO ══════════════════ -->
+<div class="tab-pane fade" id="tab-conv">
+  <div class="row mb-3">
+    <div class="col-md-8">
+      <label class="form-label fw-bold">Selecione o Jogo:</label>
+      <select id="conv_jogo" class="form-select" onchange="carregarConvocacao()">
+        <option value="">— selecione —</option>
+      </select>
+    </div>
+    <div class="col-md-4 d-flex align-items-end gap-2">
+      <button class="btn btn-azul" onclick="carregarConvocacao()"><i class="fas fa-list-check me-1"></i>Carregar</button>
+      <button class="btn btn-ouro text-dark fw-bold" onclick="downloadPDFConvocacao()"><i class="fas fa-file-pdf me-1"></i>PDF</button>
+      <button class="btn btn-secondary" onclick="verNumerosDisponiveis()"><i class="fas fa-hashtag me-1"></i>Nºs</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header card-header-azul">Atletas da Seleção</div>
+        <div class="card-body p-0">
+          <table id="tblConv" class="table table-sm table-hover mb-0 w-100">
+            <thead class="thead-azul"><tr><th>Nome do Atleta</th><th class="text-center">Status</th></tr></thead>
+            <tbody id="convBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header card-header-azul">Alterar Status</div>
+        <div class="card-body d-flex flex-column gap-3">
+          <button class="btn btn-azul py-3 fw-bold" onclick="setStatusConv('Convocado')">● Convocado</button>
+          <button class="btn btn-success py-3 fw-bold" onclick="setStatusConv('Presente')">● Presente</button>
+          <button class="btn btn-danger py-3 fw-bold" onclick="setStatusConv('Ausente')">● Ausente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ABA ESTATÍSTICAS ══════════════════ -->
+<div class="tab-pane fade" id="tab-stats">
+  <div class="mb-3"><button class="btn btn-azul" onclick="carregarStats()"><i class="fas fa-rotate-right me-1"></i>Atualizar Estatísticas</button></div>
+  <div id="statsContent">
+    <div class="text-center text-muted py-5"><i class="fas fa-chart-bar fa-3x mb-3 d-block"></i>Clique em "Atualizar Estatísticas" para carregar.</div>
+  </div>
+</div>
+
+<!-- ══════════════════ ABA ESTOQUE ══════════════════ -->
+<div class="tab-pane fade" id="tab-estoque">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <div class="fw-bold text-azul"><i class="fas fa-shirt me-1"></i>Tipo:</div>
+    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="estTipo" id="tipo_esc" value="Escolinha" checked onchange="carregarEstoque()"><label class="form-check-label fw-bold" for="tipo_esc">Escolinha</label></div>
+    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="estTipo" id="tipo_sel" value="Selecao" onchange="carregarEstoque()"><label class="form-check-label fw-bold" for="tipo_sel">Seleção</label></div>
+  </div>
+  <div class="row g-3">
+    <!-- Mestre -->
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header card-header-azul d-flex justify-content-between align-items-center">
+          <span>Uniformes Cadastrados</span>
+          <button class="btn btn-sm btn-ouro fw-bold" onclick="novoUniforme()"><i class="fas fa-plus"></i></button>
+        </div>
+        <div class="card-body p-2">
+          <div class="d-flex gap-1 mb-2">
+            <button class="btn btn-sm btn-secondary flex-fill" onclick="editarUniforme()"><i class="fas fa-pen"></i> Editar</button>
+            <button class="btn btn-sm btn-danger flex-fill" onclick="excluirUniforme()"><i class="fas fa-trash"></i> Excluir</button>
+          </div>
+          <div id="listaUniformes" class="list-group list-group-flush" style="max-height:420px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Detalhe -->
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header card-header-cinza" id="detHeader">Selecione um uniforme para ver os tamanhos</div>
+        <div class="card-body p-2">
+          <!-- Legenda -->
+          <div class="d-flex gap-3 mb-2 small">
+            <span style="color:#1a7a3c"><i class="fas fa-circle"></i> OK</span>
+            <span style="color:#E67E22"><i class="fas fa-circle"></i> Baixo</span>
+            <span style="color:#c0392b"><i class="fas fa-circle"></i> Crítico</span>
+            <span style="color:#888"><i class="fas fa-circle"></i> Zerado</span>
+            <span class="text-muted ms-auto">limite definido no cadastro</span>
+          </div>
+          <table id="tblVariantes" class="table table-sm table-hover w-100">
+            <thead class="thead-azul"><tr><th>Tamanho</th><th>Número</th><th>Qtd</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="variantesBody"></tbody>
+          </table>
+          <div id="estResumo" class="text-end text-muted small mt-1"></div>
+          <!-- Botões variantes -->
+          <div class="d-flex gap-2 flex-wrap mt-2">
+            <button class="btn btn-azul btn-sm" onclick="novaVariante()"><i class="fas fa-plus"></i> Add Tamanho</button>
+            <button class="btn btn-success btn-sm" onclick="ajustarVariante('entrada')"><i class="fas fa-plus"></i> Entrada</button>
+            <button class="btn btn-warning btn-sm fw-bold" onclick="ajustarVariante('venda')"><i class="fas fa-shopping-bag"></i> Registrar Venda</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ABA E-MAILS ══════════════════ -->
+<div class="tab-pane fade" id="tab-email">
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header card-header-azul">Texto Gerado (editável antes de copiar)</div>
+        <div class="card-body p-2">
+          <textarea id="emailOutput" class="form-control" style="height:420px;font-family:monospace;font-size:.85rem;background:#fafbfc"></textarea>
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <button class="btn btn-azul" onclick="copiarEmail()"><i class="fas fa-copy me-1"></i>Copiar Texto</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('emailOutput').value=''"><i class="fas fa-trash me-1"></i>Limpar</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-header card-header-azul">Gerar E-mail</div>
+        <div class="card-body d-flex flex-column gap-2">
+          <button class="btn btn-azul py-3 fw-bold" onclick="gerarEmailDirecao()"><i class="fas fa-envelope me-2"></i>E-mail para a Direção</button>
+          <button class="btn btn-ouro py-3 fw-bold text-dark" onclick="gerarEmailTransbaby()"><i class="fas fa-bus me-2"></i>E-mail para Transbaby</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header card-header-azul">Assinaturas (editáveis)</div>
+        <div class="card-body">
+          <label class="form-label-sm fw-bold">Direção:</label>
+          <textarea id="ass_dir" class="form-control form-control-sm mb-2" rows="3" style="font-family:monospace;font-size:.8rem"></textarea>
+          <label class="form-label-sm fw-bold">Transbaby:</label>
+          <textarea id="ass_trn" class="form-control form-control-sm mb-3" rows="3" style="font-family:monospace;font-size:.8rem"></textarea>
+          <button class="btn btn-success btn-sm w-100" onclick="salvarAssinaturas()"><i class="fas fa-save me-1"></i>Salvar Assinaturas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ABA CONFIG ══════════════════ -->
+<div class="tab-pane fade" id="tab-config">
+  <div class="row g-3">
+    <!-- Usuários -->
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header card-header-azul"><i class="fas fa-users me-1"></i>Usuários</div>
+        <div class="card-body">
+          <table id="tblUsers" class="table table-sm table-hover w-100">
+            <thead class="thead-azul"><tr><th>Usuário</th><th>Nível</th><th>Ações</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+          <button class="btn btn-azul btn-sm mt-2" onclick="novoUsuario()"><i class="fas fa-plus me-1"></i>Novo Usuário</button>
+        </div>
+      </div>
+    </div>
+    <!-- Listas -->
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header card-header-azul"><i class="fas fa-list me-1"></i>Listas do Sistema</div>
+        <div class="card-body">
+          <ul class="nav nav-tabs mb-3" id="listaTabs">
+            <li class="nav-item"><a class="nav-link active" href="#lst-mods" data-bs-toggle="tab">Modalidades</a></li>
+            <li class="nav-item"><a class="nav-link" href="#lst-cats" data-bs-toggle="tab">Categorias</a></li>
+            <li class="nav-item"><a class="nav-link" href="#lst-nais" data-bs-toggle="tab">Naipes</a></li>
+          </ul>
+          <div class="tab-content" id="listaContent">
+            <div class="tab-pane fade show active" id="lst-mods"><div id="lista_modalidades"></div></div>
+            <div class="tab-pane fade" id="lst-cats"><div id="lista_categorias"></div></div>
+            <div class="tab-pane fade" id="lst-nais"><div id="lista_naipes"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Info sistema -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header card-header-azul"><i class="fas fa-circle-info me-1"></i>Sobre o Sistema</div>
+        <div class="card-body">
+          <div class="row text-center g-3">
+            <div class="col-md-3"><div class="info-card"><div class="info-val">Web</div><div class="info-lbl">Versão</div></div></div>
+            <div class="col-md-3"><div class="info-card"><div class="info-val">2026</div><div class="info-lbl">Ano</div></div></div>
+            <div class="col-md-3"><div class="info-card"><div class="info-val">SQLite</div><div class="info-lbl">Banco de Dados</div></div></div>
+            <div class="col-md-3"><div class="info-card"><div class="info-val">Flask</div><div class="info-lbl">Framework</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab-content -->
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- MODAIS                                                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<!-- Modal genérico -->
+<div class="modal fade" id="modalGenerico" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header card-header-azul text-white">
+        <h5 class="modal-title" id="modalTitulo">Modal</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-azul" id="modalOk">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Estoque Variante -->
+<div class="modal fade" id="modalVariante" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header card-header-azul text-white">
+        <h5 class="modal-title" id="varTitulo">Tamanho</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="varBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-azul" id="varOk">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Placar -->
+<div class="modal fade" id="modalPlacar" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header card-header-azul text-white">
+        <h5 class="modal-title">Registrar Placar</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div id="placarInfo" class="text-muted small mb-3"></div>
+        <div class="d-flex align-items-center justify-content-center gap-3">
+          <div><div class="fw-bold text-azul small">C7S</div><input type="number" id="pl_c7s" class="form-control text-center fw-bold fs-3" style="width:70px" min="0"></div>
+          <div class="fw-bold fs-4">×</div>
+          <div><div class="fw-bold text-secondary small" id="pl_adv_lbl">ADV</div><input type="number" id="pl_adv" class="form-control text-center fw-bold fs-3" style="width:70px" min="0"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-success fw-bold" id="placarOk">Salvar Placar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Números Disponíveis -->
+<div class="modal fade" id="modalNumeros" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header card-header-azul text-white">
+        <h5 class="modal-title"><i class="fas fa-hashtag me-1"></i>Números Disponíveis</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-sm table-striped w-100">
+          <thead class="thead-azul"><tr><th>Uniforme</th><th>Número</th><th>Tamanho</th><th>Quantidade</th></tr></thead>
+          <tbody id="numerosBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toast" class="toast align-items-center text-white border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+// Init após carregamento
+document.addEventListener('DOMContentLoaded', () => {
+  refreshAll();
+  carregarAssinaturas();
+  carregarListas('modalidades');
+  carregarListas('categorias');
+  carregarListas('naipes');
+  // Trocar aba → recarregar lista de usuários
+  document.querySelectorAll('[data-bs-toggle="tab"]').forEach(el => {
+    el.addEventListener('shown.bs.tab', e => {
+      if(e.target.href && e.target.href.includes('tab-config')) carregarConfig();
+    });
+  });
+});
+</script>
+</body>
+</html>
